@@ -1,0 +1,8 @@
+target/
+.git/
+.env
+.env.local
+uploads/
+*.log
+.idea/
+*.iml

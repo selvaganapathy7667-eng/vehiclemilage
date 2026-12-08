@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideIQ Command – Smart Vehicle &amp; Fuel Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="geo-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-lockup">
+          <div class="brand-mark" style="width:36px;height:36px;">
+            <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
+              <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#00d4ff" stroke-width="2"/>
+              <circle cx="16" cy="16" r="5" fill="#ff2a3c"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name" style="font-size:1.2rem;">Ride<span>IQ</span></div>
+            <div class="text-dim" style="font-size:0.7rem;">Telemetry OS</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="btn btn-ghost btn-sm mobile-menu-btn" type="button" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="nav-list">
+        <div class="nav-section-label">Core Telemetry</div>
+        <button class="nav-item active" data-view="dashboard" type="button"><span class="nav-item-left">◈ Dashboard</span></button>
+        <button class="nav-item" data-view="vehicles" type="button"><span class="nav-item-left">⬡ Vehicle Garage</span></button>
+        <button class="nav-item" data-view="fuel" type="button"><span class="nav-item-left">⛽ Fuel Records</span></button>
+
+        <div class="nav-section-label">Planning &amp; Costs</div>
+        <button class="nav-item" data-view="trip" type="button"><span class="nav-item-left">⌖ Trip Calculator</span></button>
+        <button class="nav-item" data-view="range" type="button"><span class="nav-item-left">◎ Fuel Range</span></button>
+        <button class="nav-item" data-view="maintenance" type="button"><span class="nav-item-left">⚙ Maintenance</span></button>
+        <button class="nav-item" data-view="budgets" type="button"><span class="nav-item-left">◧ Monthly Budgets</span></button>
+        <button class="nav-item" data-view="prices" type="button"><span class="nav-item-left">⇅ Fuel Prices</span></button>
+
+        <div class="nav-section-label">Intelligence &amp; Reports</div>
+        <button class="nav-item" data-view="iot" type="button"><span class="nav-item-left">◉ IoT Live Monitoring</span></button>
+        <button class="nav-item" data-view="arrays" type="button"><span class="nav-item-left">⊞ Array Operations</span></button>
+        <button class="nav-item" data-view="analytics" type="button"><span class="nav-item-left">✦ Smart Analytics</span></button>
+        <button class="nav-item" data-view="assistant" type="button"><span class="nav-item-left">◈ Vehicle Assistant</span></button>
+        <button class="nav-item" data-view="receipts" type="button"><span class="nav-item-left">▣ Receipt Scanner</span></button>
+        <button class="nav-item" data-view="reports" type="button"><span class="nav-item-left">▤ Export Reports</span></button>
+        <button class="nav-item" data-view="notifications" type="button"><span class="nav-item-left">◬ Notifications</span><span id="nav-notif-badge" class="badge badge-blue">0</span></button>
+        <button class="nav-item" data-view="settings" type="button"><span class="nav-item-left">⚙ Profile &amp; Settings</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="user-badge" style="padding:6px 8px;font-size:0.82rem;">
+          <div id="user-name-label" style="font-weight:700;">Loading rider...</div>
+          <div id="user-email-label" class="text-dim" style="font-size:0.75rem;"></div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="btn btn-ghost btn-sm mobile-menu-btn" type="button" aria-label="Open menu">☰</button>
+          <div>
+            <h2 id="view-title" style="font-size:1.15rem;">Telemetry Dashboard</h2>
+            <div id="view-subtitle" class="text-dim" style="font-size:0.78rem;">Live database metrics across your RideIQ garage</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="quick-fuel-btn" class="btn btn-primary btn-sm" type="button" data-ride-anim="true">+ Log Refill</button>
+          <button id="quick-vehicle-btn" class="btn btn-ghost btn-sm" type="button" data-ride-anim="true">+ Add Vehicle</button>
+          <button id="refresh-btn" class="btn btn-ghost btn-sm" type="button" title="Refresh data">↻</button>
+        </div>
+      </header>
+
+      <div id="global-loader" class="content-wrap hidden" style="padding-bottom:0;"></div>
+
+      <main class="content-wrap">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div id="dash-empty" class="glass-card empty-state hidden">
+            <div id="dash-empty-svg"></div>
+            <h3>Your RideIQ Garage Is Ready</h3>
+            <p>All statistics on this dashboard come straight from your real MySQL/JDBC records. Add your first vehicle and log a refill to light up live gauges and charts.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button" data-ride-anim="true" onclick="window.RideIQApp.openVehicleModal()">Add First Vehicle</button>
+              <button class="btn btn-ghost" type="button" onclick="window.RideIQApp.switchView('settings')">Customize Theme &amp; Motion</button>
+            </div>
+          </div>
+
+          <div id="dash-content">
+            <div class="kpi-grid">
+              <div class="glass-card kpi-card">
+                <div class="kpi-label">Fleet Vehicles</div>
+                <div id="kpi-vehicles" class="kpi-value mono">0</div>
+                <div id="kpi-refills-sub" class="kpi-sub">0 fuel refills logged</div>
+              </div>
+              <div class="glass-card kpi-card">
+                <div class="kpi-label">Average Mileage</div>
+                <div id="kpi-mileage" class="kpi-value mono text-blue">—</div>
+                <div id="kpi-mileage-sub" class="kpi-sub">Measured full-tank intervals</div>
+              </div>
+              <div class="glass-card kpi-card">
+                <div class="kpi-label">Total Fuel Spend</div>
+                <div id="kpi-expense" class="kpi-value mono">₹0</div>
+                <div id="kpi-distance-sub" class="kpi-sub">0 km measured</div>
+              </div>
+              <div class="glass-card kpi-card">
+                <div class="kpi-label">Efficiency &amp; CO₂</div>
+                <div id="kpi-score" class="kpi-value mono text-red">—</div>
+                <div id="kpi-co2-sub" class="kpi-sub">0.0 kg estimated CO₂</div>
+              </div>
+            </div>
+
+            <div class="dashboard-split">
+              <div class="glass-card card-pad col-4">
+                <div class="card-head">
+                  <h3>Live Mileage Gauge</h3>
+                  <select id="dash-gauge-vehicle" style="width:auto;min-width:140px;padding:5px 10px;font-size:0.8rem;"></select>
+                </div>
+                <div id="dash-mileage-gauge"></div>
+              </div>
+
+              <div class="glass-card card-pad col-4">
+                <div class="card-head">
+                  <h3>Fuel Tank &amp; Reserve</h3>
+                  <span id="dash-range-badge" class="badge badge-blue">Range: —</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:18px;justify-content:center;">
+                  <div id="dash-fuel-tank"></div>
+                  <div style="flex:1;font-size:0.86rem;">
+                    <div class="text-muted">Tank Capacity</div>
+                    <div id="dash-tank-cap" class="mono" style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">—</div>
+                    <div class="text-muted">Reserve Threshold</div>
+                    <div id="dash-tank-reserve" class="mono" style="font-size:1.1rem;font-weight:700;">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card card-pad col-4">
+                <div class="card-head">
+                  <h3>Monthly Budget Pulse</h3>
+                  <span id="dash-budget-badge" class="badge">Not Set</span>
+                </div>
+                <div id="dash-budget-body">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;">
+                    <span class="text-muted">This Month Spend</span>
+                    <strong id="dash-budget-spent" class="mono">₹0</strong>
+                  </div>
+                  <div class="budget-track">
+                    <div id="dash-budget-fill" class="budget-fill"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:0.82rem;" class="text-dim">
+                    <span id="dash-budget-limit">Budget: —</span>
+                    <span id="dash-budget-rem">Remaining: —</span>
+                  </div>
+                  <div style="margin-top:14px;font-size:0.82rem;" class="text-muted">
+                    Next-month statistical prediction: <strong id="dash-predicted-spend" class="mono text-blue">—</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dashboard-split">
+              <div class="glass-card card-pad col-6">
+                <div class="card-head">
+                  <h3>Monthly Fuel Expenses</h3>
+                  <span class="badge badge-blue">Real DB Totals</span>
+                </div>
+                <div id="dash-expense-chart"></div>
+              </div>
+
+              <div class="glass-card card-pad col-6">
+                <div class="card-head">
+                  <h3>Full-Tank Mileage Trend</h3>
+                  <span class="badge badge-red">Measured Intervals</span>
+                </div>
+                <div id="dash-mileage-chart"></div>
+              </div>
+            </div>
+
+            <div class="dashboard-split">
+              <div class="glass-card card-pad col-6">
+                <div class="card-head">
+                  <h3>Smart Recommendations</h3>
+                  <span class="badge badge-green">Live Diagnostics</span>
+                </div>
+                <ul id="dash-recommendations" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:0.88rem;color:var(--text-secondary);"></ul>
+              </div>
+
+              <div class="glass-card card-pad col-6">
+                <div class="card-head">
+                  <h3>Recent Fuel Activity</h3>
+                  <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQApp.switchView('fuel')">View All</button>
+                </div>
+                <div id="dash-recent-activity" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: VEHICLES -->
+        <section id="view-vehicles" class="view-section">
+          <div class="glass-card card-pad" style="margin-bottom:18px;">
+            <div class="toolbar">
+              <input id="veh-search" type="search" placeholder="Search name, brand, model, or plate...">
+              <select id="veh-filter-type">
+                <option value="ALL">All Vehicle Types</option>
+                <option value="MOTORCYCLE">Motorcycle</option>
+                <option value="SCOOTER">Scooter</option>
+                <option value="CAR">Car</option>
+                <option value="OTHER">Other</option>
+              </select>
+              <select id="veh-filter-fuel">
+                <option value="ALL">All Fuel Types</option>
+                <option value="PETROL">Petrol</option>
+                <option value="DIESEL">Diesel</option>
+                <option value="CNG">CNG</option>
+              </select>
+              <button class="btn btn-primary" type="button" data-ride-anim="true" onclick="window.RideIQApp.openVehicleModal()">+ Add Vehicle</button>
+            </div>
+          </div>
+          <div id="vehicles-grid" class="vehicle-grid"></div>
+        </section>
+
+        <!-- VIEW: FUEL RECORDS -->
+        <section id="view-fuel" class="view-section">
+          <div class="glass-card card-pad" style="margin-bottom:18px;">
+            <div class="toolbar">
+              <select id="fuel-filter-vehicle"><option value="">All Vehicles</option></select>
+              <input id="fuel-from-date" type="date" title="From Date">
+              <input id="fuel-to-date" type="date" title="To Date">
+              <input id="fuel-search" type="search" placeholder="Search station or notes...">
+              <select id="fuel-sort-by">
+                <option value="refill_date">Sort: Date</option>
+                <option value="odometer">Sort: Odometer</option>
+                <option value="cost">Sort: Total Cost</option>
+                <option value="quantity">Sort: Quantity</option>
+                <option value="price">Sort: Unit Price</option>
+              </select>
+              <button class="btn btn-primary" type="button" data-ride-anim="true" onclick="window.RideIQApp.openFuelModal()">+ Log Refill</button>
+            </div>
+          </div>
+
+          <div class="glass-card card-pad">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Vehicle</th>
+                    <th>Odometer</th>
+                    <th>Quantity</th>
+                    <th>Price/Unit</th>
+                    <th>Total Cost</th>
+                    <th>Tank</th>
+                    <th>Mileage</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="fuel-table-body"></tbody>
+              </table>
+            </div>
+            <div id="fuel-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS & PROFILE -->
+        <section id="view-settings" class="view-section">
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-6">
+              <div class="card-head">
+                <h3>Rider Profile</h3>
+                <span class="badge badge-blue">Account</span>
+              </div>
+              <form id="profile-form" class="form-grid">
+                <div class="form-group full">
+                  <label for="prof-name">Full Name</label>
+                  <input id="prof-name" type="text" required minlength="2" maxlength="100">
+                </div>
+                <div class="form-group full">
+                  <label for="prof-email">Email</label>
+                  <input id="prof-email" type="email" disabled>
+                </div>
+                <div class="form-group">
+                  <label for="prof-phone">Phone</label>
+                  <input id="prof-phone" type="text" maxlength="30">
+                </div>
+                <div class="form-group">
+                  <label for="prof-city">City</label>
+                  <input id="prof-city" type="text" maxlength="80">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-primary" type="submit" data-ride-anim="true">Save Profile</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-6">
+              <div class="card-head">
+                <h3>Interface &amp; Motion Preferences</h3>
+                <span class="badge badge-red">Live Theme</span>
+              </div>
+              <form id="pref-form" class="form-grid">
+                <div class="form-group">
+                  <label for="pref-accent">Primary Accent</label>
+                  <select id="pref-accent">
+                    <option value="BLUE">Electric Blue</option>
+                    <option value="RED">Racing Red</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pref-datefmt">Date Format</label>
+                  <select id="pref-datefmt">
+                    <option value="dd-MM-yyyy">dd-MM-yyyy</option>
+                    <option value="yyyy-MM-dd">yyyy-MM-dd</option>
+                    <option value="MM/dd/yyyy">MM/dd/yyyy</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input id="pref-anim" type="checkbox">
+                    <span>Enable interactive SVG &amp; motorcycle launch animations</span>
+                  </label>
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input id="pref-neon" type="checkbox">
+                    <span>Enable subtle ambient neon lighting</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label for="pref-drop-mod">Moderate Drop Alert (%)</label>
+                  <input id="pref-drop-mod" type="number" step="0.5" min="2" max="50" value="10">
+                </div>
+                <div class="form-group">
+                  <label for="pref-drop-sig">Significant Drop Alert (%)</label>
+                  <input id="pref-drop-sig" type="number" step="0.5" min="5" max="80" value="20">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-primary" type="submit" data-ride-anim="true">Apply Preferences</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-6">
+              <div class="card-head">
+                <h3>Change Password</h3>
+                <span class="badge">BCrypt</span>
+              </div>
+              <form id="password-form" class="form-grid">
+                <div class="form-group full">
+                  <label for="pw-current">Current Password</label>
+                  <input id="pw-current" type="password" required>
+                </div>
+                <div class="form-group full">
+                  <label for="pw-new">New Password (min 8 chars)</label>
+                  <input id="pw-new" type="password" required minlength="8">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-ghost" type="submit" data-ride-anim="true">Update Password</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-6">
+              <div class="card-head">
+                <h3>Interactive Animation Diagnostics</h3>
+                <span class="badge badge-blue">Reduced-Motion Aware</span>
+              </div>
+              <p class="text-muted" style="font-size:0.85rem;margin-top:0;">Preview the interactive telemetry animations (automatically disabled when reduced motion is enabled).</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                <button id="demo-maint-btn" class="btn btn-ghost btn-sm" type="button">Preview Maintenance Check</button>
+                <button id="demo-scan-btn" class="btn btn-ghost btn-sm" type="button">Toggle Scanner Laser</button>
+              </div>
+              <div id="demo-maint-slot" style="min-height:28px;margin-bottom:10px;"></div>
+              <div id="demo-scan-stage" class="receipt-scan-stage" style="min-height:86px;">
+                <div class="receipt-scan-laser"></div>
+                <span class="text-dim" style="font-size:0.82rem;">Receipt OCR Optical Sweep Stage</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: TRIP CALCULATOR -->
+        <section id="view-trip" class="view-section">
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-5">
+              <div class="card-head">
+                <h3>Trip Cost Calculator</h3>
+                <span class="badge badge-blue">Multi-Vehicle</span>
+              </div>
+              <form id="trip-form" class="form-grid">
+                <div class="form-group full">
+                  <label for="trip-vehicle">Primary Vehicle</label>
+                  <select id="trip-vehicle" required></select>
+                </div>
+                <div class="form-group full">
+                  <label for="trip-name">Trip Label (Optional)</label>
+                  <input id="trip-name" type="text" maxlength="120" placeholder="e.g. Weekend Nandi Ride">
+                </div>
+                <div class="form-group">
+                  <label for="trip-distance">One-Way Distance (km)</label>
+                  <input id="trip-distance" type="number" step="0.1" min="0.1" required value="120">
+                </div>
+                <div class="form-group">
+                  <label for="trip-price">Fuel Price (₹/unit)</label>
+                  <input id="trip-price" type="number" step="0.01" min="1" required value="103">
+                </div>
+                <div class="form-group">
+                  <label for="trip-mileage">Override Mileage (Optional)</label>
+                  <input id="trip-mileage" type="number" step="0.1" min="0.1" placeholder="Auto from history">
+                </div>
+                <div class="form-group">
+                  <label for="trip-passengers">Passengers</label>
+                  <input id="trip-passengers" type="number" min="1" max="50" value="1">
+                </div>
+                <div class="form-group">
+                  <label for="trip-toll">Toll Cost (₹)</label>
+                  <input id="trip-toll" type="number" step="0.01" min="0" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="trip-parking">Parking Cost (₹)</label>
+                  <input id="trip-parking" type="number" step="0.01" min="0" value="0">
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input id="trip-round" type="checkbox">
+                    <span>Round trip (doubles distance)</span>
+                  </label>
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input id="trip-save" type="checkbox" checked>
+                    <span>Save estimate to my trip history</span>
+                  </label>
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-primary" type="submit" data-ride-anim="true">Calculate Trip Cost</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-7">
+              <div class="card-head">
+                <h3>Estimate Breakdown &amp; Vehicle Comparison</h3>
+                <span id="trip-source-badge" class="badge">Awaiting Calculation</span>
+              </div>
+              <div id="trip-result-box" class="empty-state">
+                <p>Enter trip distance and fuel price to calculate fuel required, total cost, per-person split, and comparison across your garage.</p>
+              </div>
+              <h4 style="margin:18px 0 10px;font-size:0.95rem;">Saved Trip Estimates</h4>
+              <div id="trip-history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: FUEL RANGE ESTIMATOR -->
+        <section id="view-range" class="view-section">
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-5">
+              <div class="card-head">
+                <h3>Fuel Range Estimator</h3>
+                <span class="badge badge-red">Reserve Aware</span>
+              </div>
+              <form id="range-form" class="form-grid">
+                <div class="form-group full">
+                  <label for="range-vehicle">Vehicle</label>
+                  <select id="range-vehicle" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="range-fuel">Estimated Remaining Fuel (L / kg)</label>
+                  <input id="range-fuel" type="number" step="0.1" min="0" required value="5.5">
+                </div>
+                <div class="form-group">
+                  <label for="range-reserve">Reserve Buffer (Optional)</label>
+                  <input id="range-reserve" type="number" step="0.1" min="0" placeholder="Vehicle default">
+                </div>
+                <div class="form-group full">
+                  <label for="range-mileage">Override Mileage (Optional)</label>
+                  <input id="range-mileage" type="number" step="0.1" min="0.1" placeholder="Uses recent measured mileage">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-primary" type="submit" data-ride-anim="true">Estimate Safe Range</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-7">
+              <div class="card-head">
+                <h3>Live Tank &amp; Range Telemetry</h3>
+                <span id="range-warning-badge" class="badge badge-blue">Ready</span>
+              </div>
+              <div id="range-result-box" class="empty-state">
+                <p>Select a vehicle and remaining fuel level to animate tank fill level and compute usable range above reserve.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: MAINTENANCE -->
+        <section id="view-maintenance" class="view-section">
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Upcoming Services</div>
+              <div id="maint-kpi-upcoming" class="kpi-value mono text-blue">0</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Overdue Items</div>
+              <div id="maint-kpi-overdue" class="kpi-value mono text-red">0</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Total Service Spend</div>
+              <div id="maint-kpi-cost" class="kpi-value mono">₹0</div>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-5">
+              <div class="card-head">
+                <h3>Log Service or Reminder</h3>
+                <span class="badge badge-blue">Reminders</span>
+              </div>
+              <form id="maint-form" class="form-grid">
+                <div class="form-group">
+                  <label for="maint-vehicle">Vehicle</label>
+                  <select id="maint-vehicle" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="maint-type">Category</label>
+                  <input id="maint-type" type="text" required maxlength="60" placeholder="Oil Change / Chain / PUC / Insurance">
+                </div>
+                <div class="form-group">
+                  <label for="maint-date">Service Date</label>
+                  <input id="maint-date" type="date" required>
+                </div>
+                <div class="form-group">
+                  <label for="maint-odo">Service Odometer (km)</label>
+                  <input id="maint-odo" type="number" step="0.1" min="0" placeholder="Optional">
+                </div>
+                <div class="form-group">
+                  <label for="maint-next-date">Next Service Date</label>
+                  <input id="maint-next-date" type="date">
+                </div>
+                <div class="form-group">
+                  <label for="maint-next-odo">Next Service Odo (km)</label>
+                  <input id="maint-next-odo" type="number" step="0.1" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="maint-cost">Cost (₹)</label>
+                  <input id="maint-cost" type="number" step="0.01" min="0" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="maint-status">Status</label>
+                  <select id="maint-status">
+                    <option value="UPCOMING">UPCOMING</option>
+                    <option value="COMPLETED">COMPLETED</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label for="maint-centre">Service Centre &amp; Notes</label>
+                  <input id="maint-centre" type="text" maxlength="120" placeholder="Authorised hub / notes">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-primary" type="submit" data-ride-anim="true">Save Maintenance Record</button>
+                </div>
+              </form>
+
+              <hr style="border:0;border-top:1px solid var(--glass-border);margin:20px 0;">
+              <h4 style="margin-bottom:10px;">Recurring Service Interval Schedule</h4>
+              <form id="sched-form" class="form-grid">
+                <div class="form-group">
+                  <label for="sched-vehicle">Vehicle</label>
+                  <select id="sched-vehicle" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="sched-type">Category</label>
+                  <input id="sched-type" type="text" required placeholder="Oil Change">
+                </div>
+                <div class="form-group">
+                  <label for="sched-days">Interval (Days)</label>
+                  <input id="sched-days" type="number" min="1" value="180">
+                </div>
+                <div class="form-group">
+                  <label for="sched-km">Interval (km)</label>
+                  <input id="sched-km" type="number" step="10" min="10" value="3000">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-ghost btn-sm" type="submit" data-ride-anim="true">Save Recurring Schedule</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-7">
+              <div class="card-head">
+                <h3>Maintenance Records &amp; Schedules</h3>
+                <select id="maint-filter-vehicle" style="width:auto;min-width:150px;padding:5px 10px;font-size:0.8rem;"><option value="">All Vehicles</option></select>
+              </div>
+              <div id="maint-records-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+              <h4 style="margin:18px 0 10px;font-size:0.95rem;">Active Recurring Schedules</h4>
+              <div id="maint-schedules-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: MONTHLY BUDGETS -->
+        <section id="view-budgets" class="view-section">
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-4">
+              <div class="card-head">
+                <h3>Configure Monthly Budget</h3>
+                <span class="badge badge-blue">Alerts</span>
+              </div>
+              <form id="budget-form" class="form-grid">
+                <div class="form-group full">
+                  <label for="budget-vehicle">Scope</label>
+                  <select id="budget-vehicle"><option value="">Overall Fleet Budget</option></select>
+                </div>
+                <div class="form-group">
+                  <label for="budget-month">Month</label>
+                  <input id="budget-month" type="number" min="1" max="12" required>
+                </div>
+                <div class="form-group">
+                  <label for="budget-year">Year</label>
+                  <input id="budget-year" type="number" min="2000" max="2100" required>
+                </div>
+                <div class="form-group full">
+                  <label for="budget-amount">Budget Limit (₹)</label>
+                  <input id="budget-amount" type="number" step="10" min="1" required placeholder="e.g. 3500">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-primary" type="submit" data-ride-anim="true">Save Monthly Budget</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-8">
+              <div class="card-head">
+                <h3>Active Period Utilization</h3>
+                <span id="budget-total-spent-badge" class="badge badge-red">Spent: ₹0</span>
+              </div>
+              <div id="budgets-active-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+              <h4 style="margin:20px 0 10px;font-size:0.95rem;">Budget History</h4>
+              <div id="budgets-history-table" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: FUEL PRICES -->
+        <section id="view-prices" class="view-section">
+          <div class="glass-card card-pad" style="margin-bottom:18px;">
+            <div class="toolbar">
+              <select id="price-fuel-type">
+                <option value="ALL">All Fuel Types</option>
+                <option value="PETROL">Petrol</option>
+                <option value="DIESEL">Diesel</option>
+                <option value="CNG">CNG</option>
+              </select>
+              <input id="price-location" type="search" placeholder="Filter by station location...">
+              <input id="price-from" type="date">
+              <input id="price-to" type="date">
+              <button id="price-apply-btn" class="btn btn-primary" type="button" data-ride-anim="true">Compare Prices</button>
+            </div>
+            <div id="price-disclaimer" class="text-dim" style="font-size:0.8rem;"></div>
+          </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Cheapest Recorded Station</div>
+              <div id="price-cheapest" class="kpi-value mono text-success" style="font-size:1.2rem;">—</div>
+              <div id="price-cheapest-sub" class="kpi-sub"></div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Highest Recorded Station</div>
+              <div id="price-highest" class="kpi-value mono text-red" style="font-size:1.2rem;">—</div>
+              <div id="price-highest-sub" class="kpi-sub"></div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Potential Savings (per 10 units)</div>
+              <div id="price-savings" class="kpi-value mono text-blue" style="font-size:1.4rem;">—</div>
+              <div id="price-avg-sub" class="kpi-sub"></div>
+            </div>
+          </div>
+
+          <div class="glass-card card-pad">
+            <div class="card-head">
+              <h3>Recorded Fuel Station Comparison</h3>
+              <span class="badge badge-blue">From Your Logs</span>
+            </div>
+            <div id="price-table-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: SMART ANALYTICS, PREDICTIONS & CO2 EMISSIONS -->
+        <section id="view-analytics" class="view-section">
+          <div class="glass-card card-pad" style="margin-bottom:18px;">
+            <div class="toolbar">
+              <select id="ana-vehicle"><option value="">All Fleet Vehicles</option></select>
+              <button id="ana-refresh-btn" class="btn btn-primary" type="button" data-ride-anim="true">Run Diagnostics</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Fleet Efficiency Score</div>
+              <div id="ana-fleet-score" class="kpi-value mono text-blue">—</div>
+              <div class="kpi-sub">Target, consistency &amp; care</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Next-Month Prediction</div>
+              <div id="ana-pred-spend" class="kpi-value mono text-red">—</div>
+              <div id="ana-pred-meta" class="kpi-sub">Statistical forecast</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Estimated Total CO₂</div>
+              <div id="ana-co2-total" class="kpi-value mono">—</div>
+              <div id="ana-co2-month" class="kpi-sub">This month: 0.0 kg</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">10% Efficiency Saving</div>
+              <div id="ana-co2-save" class="kpi-value mono text-success">—</div>
+              <div class="kpi-sub">Annual potential CO₂ cut</div>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-6">
+              <div class="card-head">
+                <h3>Efficiency Score &amp; Mileage Drop Alerts</h3>
+                <span class="badge badge-blue">Live Diagnostics</span>
+              </div>
+              <div id="ana-scores-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+
+            <div class="glass-card card-pad col-6">
+              <div class="card-head">
+                <h3>Statistical Fuel Expense Forecast</h3>
+                <span id="ana-pred-conf" class="badge badge-red">Confidence</span>
+              </div>
+              <div id="ana-prediction-detail"></div>
+            </div>
+
+            <div class="glass-card card-pad col-12">
+              <div class="card-head">
+                <h3>Estimated Carbon Emissions Breakdown</h3>
+                <span class="badge badge-green">DEFRA / IPCC Factors</span>
+              </div>
+              <div id="ana-emissions-body"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: RULE-BASED VEHICLE ASSISTANT -->
+        <section id="view-assistant" class="view-section">
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-4">
+              <div class="card-head">
+                <h3>Quick Telemetry Prompts</h3>
+                <span class="badge badge-blue">Deterministic</span>
+              </div>
+              <p class="text-muted" style="font-size:0.84rem;margin-top:0;">Ask RideIQ about your mileage, fuel expenses, maintenance due dates, budgets, or emissions.</p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQPhase5.askPreset('What is my average mileage?')">What is my average mileage?</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQPhase5.askPreset('Any overdue or upcoming maintenance?')">Any overdue or upcoming maintenance?</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQPhase5.askPreset('How is my monthly fuel budget looking?')">How is my monthly fuel budget looking?</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQPhase5.askPreset('Predict next month fuel expense')">Predict next month fuel expense</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQPhase5.askPreset('Which fuel station had the lowest price?')">Which fuel station had the lowest price?</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQPhase5.askPreset('Show my carbon emissions summary')">Show my carbon emissions summary</button>
+              </div>
+              <button id="asst-clear-btn" class="btn btn-danger btn-sm" type="button" style="margin-top:16px;width:100%;">Clear Chat History</button>
+            </div>
+
+            <div class="glass-card card-pad col-8">
+              <div class="card-head">
+                <h3>RideIQ Vehicle Assistant</h3>
+                <span class="badge badge-red">User-Scoped</span>
+              </div>
+              <div id="asst-messages" style="display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto;padding:4px 2px;margin-bottom:14px;"></div>
+              <form id="asst-form" style="display:flex;gap:10px;">
+                <input id="asst-input" type="text" maxlength="1000" required placeholder="Ask about your vehicle mileage, fuel spend, or reminders...">
+                <button class="btn btn-primary" type="submit" data-ride-anim="true">Ask</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: RECEIPT OCR SCANNER -->
+        <section id="view-receipts" class="view-section">
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-5">
+              <div class="card-head">
+                <h3>Fuel Receipt Scanner</h3>
+                <span class="badge badge-blue">Tesseract.js OCR</span>
+              </div>
+              <div id="rcpt-scan-stage" class="receipt-scan-stage" style="margin-bottom:14px;">
+                <div class="receipt-scan-laser"></div>
+                <div id="rcpt-preview-wrap" style="text-align:center;">
+                  <div class="text-muted" style="font-size:0.86rem;">Select a JPG or PNG fuel receipt image (max 5 MB)</div>
+                  <div id="rcpt-ocr-status" class="text-dim" style="font-size:0.78rem;margin-top:6px;">Ready for optical extraction</div>
+                </div>
+              </div>
+              <form id="rcpt-form" class="form-grid">
+                <div class="form-group full">
+                  <label for="rcpt-file">Receipt Image (JPG / PNG)</label>
+                  <input id="rcpt-file" type="file" accept="image/jpeg,image/png" required>
+                </div>
+                <div class="form-group full">
+                  <label for="rcpt-vehicle">Target Vehicle (Optional for duplicate check)</label>
+                  <select id="rcpt-vehicle"><option value="">Select Vehicle</option></select>
+                </div>
+                <div class="form-group full">
+                  <label for="rcpt-text">Extracted / Manual Receipt Text</label>
+                  <textarea id="rcpt-text" rows="3" placeholder="Auto-filled by Tesseract.js OCR or paste text for parsing"></textarea>
+                </div>
+                <div class="form-group full">
+                  <button id="rcpt-scan-btn" class="btn btn-primary" type="submit" data-ride-anim="true">Scan &amp; Parse Receipt</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-7">
+              <div class="card-head">
+                <h3>Extracted Fields &amp; Recent Uploads</h3>
+                <span class="badge badge-red">Verify Before Saving</span>
+              </div>
+              <div id="rcpt-result-box" class="empty-state" style="margin-bottom:16px;">
+                <p>Upload a receipt to run Tesseract.js OCR, verify parsed station/quantity/price/total, and save directly into your Fuel Records.</p>
+              </div>
+              <h4 style="margin-bottom:10px;font-size:0.95rem;">Recent Scanned Receipts</h4>
+              <div id="rcpt-history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: EXPORT REPORTS -->
+        <section id="view-reports" class="view-section">
+          <div class="glass-card card-pad no-print" style="margin-bottom:18px;">
+            <div class="toolbar">
+              <select id="rep-type">
+                <option value="fuel-history">Fuel Refill History</option>
+                <option value="monthly-expenses">Monthly Fuel Expenses</option>
+                <option value="yearly-expenses">Yearly Fuel Expenses</option>
+                <option value="mileage-performance">Mileage Performance</option>
+                <option value="vehicle-comparison">Vehicle Performance Comparison</option>
+                <option value="maintenance-history">Maintenance History</option>
+                <option value="budget-analysis">Budget Analysis</option>
+                <option value="trip-estimates">Trip Cost Estimates</option>
+                <option value="carbon-emissions">Carbon Emission Estimates</option>
+              </select>
+              <select id="rep-vehicle"><option value="">All Vehicles</option></select>
+              <input id="rep-from" type="date" title="From Date">
+              <input id="rep-to" type="date" title="To Date">
+              <button id="rep-preview-btn" class="btn btn-primary" type="button" data-ride-anim="true">Generate Preview</button>
+              <button id="rep-csv-btn" class="btn btn-ghost" type="button">Download CSV</button>
+              <button id="rep-print-btn" class="btn btn-ghost" type="button">Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div id="rep-preview-card" class="glass-card card-pad">
+            <div id="rep-preview-body" class="empty-state">
+              <p>Select a report type and click Generate Preview, or export directly to CSV or Printable PDF.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: IOT LIVE MONITORING & SIMULATION -->
+        <section id="view-iot" class="view-section">
+          <div class="glass-card card-pad" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div id="iot-board-svg"></div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="iot-live-dot" class="iot-pulse-dot"></span>
+                  <strong id="iot-status-label">Offline / Waiting for Telemetry</strong>
+                  <span class="badge badge-blue">ESP32 + Hall + YF-S201</span>
+                </div>
+                <div class="text-dim" style="font-size:0.8rem;margin-top:4px;">
+                  Interval-based telemetry (5s). Prototype flow readings use water only and do not create fuel purchase expenses.
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label class="checkbox-row" style="padding:6px 10px;">
+                <input id="iot-include-sim" type="checkbox">
+                <span style="font-size:0.82rem;">Include Simulated</span>
+              </label>
+              <button id="iot-poll-btn" class="btn btn-primary btn-sm" type="button" data-ride-anim="true">Start 5s Live Poll</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Live Speed</div>
+              <div id="iot-kpi-speed" class="kpi-value mono text-blue">—</div>
+              <div id="iot-kpi-updated" class="kpi-sub">Last update: —</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Wheel Rotations</div>
+              <div id="iot-kpi-rotations" class="kpi-value mono">—</div>
+              <div id="iot-kpi-dist" class="kpi-sub">Distance: —</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Liquid Flow &amp; Volume</div>
+              <div id="iot-kpi-fuel" class="kpi-value mono text-red">—</div>
+              <div id="iot-kpi-flow" class="kpi-sub">Flow rate: —</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">IoT Calculated Mileage</div>
+              <div id="iot-kpi-mileage" class="kpi-value mono text-success">—</div>
+              <div id="iot-kpi-signal" class="kpi-sub">Signal: Unavailable</div>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="glass-card card-pad col-4">
+              <div class="card-head">
+                <h3>Speedometer &amp; Tank</h3>
+                <span id="iot-source-badge" class="badge">NO_DATA</span>
+              </div>
+              <div id="iot-speed-gauge"></div>
+              <div id="iot-tank-level" style="display:flex;justify-content:center;margin-top:8px;"></div>
+            </div>
+
+            <div class="glass-card card-pad col-4">
+              <div class="card-head">
+                <h3>IoT Simulation Mode</h3>
+                <span class="badge badge-red">SIMULATED</span>
+              </div>
+              <form id="iot-sim-form" class="form-grid">
+                <div class="form-group full">
+                  <label for="sim-vehicle">Target Vehicle</label>
+                  <select id="sim-vehicle" required></select>
+                </div>
+                <div class="form-group full">
+                  <label for="sim-speed">Speed: <strong id="sim-speed-val" class="mono text-blue">42 km/h</strong></label>
+                  <input id="sim-speed" type="range" min="0" max="120" value="42">
+                </div>
+                <div class="form-group">
+                  <label for="sim-rotations">Rotations / 5s</label>
+                  <input id="sim-rotations" type="number" min="0" max="5000" value="32">
+                </div>
+                <div class="form-group">
+                  <label for="sim-fuel">Flow (L / 5s)</label>
+                  <input id="sim-fuel" type="number" step="0.0005" min="0" max="1" value="0.0015">
+                </div>
+                <div class="form-group full" style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button id="sim-engine-btn" class="btn btn-primary btn-sm" type="button" data-ride-anim="true">Start Engine</button>
+                  <button id="sim-step-btn" class="btn btn-ghost btn-sm" type="button">Send 1 Tick</button>
+                  <button id="sim-refill-btn" class="btn btn-ghost btn-sm" type="button">Simulated Refill</button>
+                  <button id="sim-reset-btn" class="btn btn-danger btn-sm" type="button">Reset</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass-card card-pad col-4">
+              <div class="card-head">
+                <h3>ESP32 Device Registry</h3>
+                <span class="badge badge-blue">Auth</span>
+              </div>
+              <form id="iot-device-form" class="form-grid" style="margin-bottom:12px;">
+                <div class="form-group">
+                  <label for="dev-vehicle">Vehicle</label>
+                  <select id="dev-vehicle" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="dev-name">Device Name</label>
+                  <input id="dev-name" type="text" required placeholder="ESP32 Bench Node">
+                </div>
+                <div class="form-group full">
+                  <button class="btn btn-primary btn-sm" type="submit" data-ride-anim="true">Register ESP32 Device</button>
+                </div>
+              </form>
+              <div id="iot-device-secret-box" class="alert-banner alert-success hidden" style="font-size:0.78rem;word-break:break-all;"></div>
+              <div id="iot-devices-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <div class="glass-card card-pad col-12">
+              <div class="card-head">
+                <h3>Sensor Reading History (IoTReading[])</h3>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.RideIQIotArrays.refreshIot()">Refresh</button>
+              </div>
+              <div id="iot-history-table" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ARRAY OPERATIONS VISUALIZATION -->
+        <section id="view-arrays" class="view-section">
+          <div class="glass-card card-pad" style="margin-bottom:18px;">
+            <div class="card-head">
+              <h3>Live User-Scoped Native Java Arrays</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="arr-select" style="width:auto;min-width:170px;padding:6px 10px;">
+                  <option value="vehicles">Vehicle[] (100)</option>
+                  <option value="refuels">Refuel[] (1000)</option>
+                  <option value="distances">Distance[] (1000)</option>
+                  <option value="mileages">Mileage[] (1000)</option>
+                  <option value="sensorReadings">IoTReading[] (1000)</option>
+                </select>
+                <button id="arr-refresh-btn" class="btn btn-primary btn-sm" type="button" data-ride-anim="true">Reload Arrays</button>
+              </div>
+            </div>
+            <div class="kpi-grid" style="margin-bottom:14px;">
+              <div class="metric-box"><span>Occupied Size</span><strong id="arr-meta-size" class="mono text-blue">0</strong></div>
+              <div class="metric-box"><span>Empty Slots</span><strong id="arr-meta-empty" class="mono">0</strong></div>
+              <div class="metric-box"><span>Total Capacity</span><strong id="arr-meta-cap" class="mono">0</strong></div>
+              <div class="metric-box"><span>Utilization</span><strong id="arr-meta-util" class="mono text-red">0%</strong></div>
+            </div>
+            <div id="arr-live-grid" class="array-grid"></div>
+          </div>
+
+          <div class="glass-card card-pad">
+            <div class="card-head">
+              <h3>Interactive Demonstration Array (Safe Sandbox — Does Not Modify DB)</h3>
+              <span id="demo-arr-complexity" class="badge badge-blue">Ready</span>
+            </div>
+            <div class="toolbar">
+              <input id="demo-arr-val" type="number" placeholder="Value (e.g. 29)">
+              <input id="demo-arr-idx" type="number" min="0" placeholder="Index (optional)">
+              <button id="demo-insert-btn" class="btn btn-primary btn-sm" type="button" data-ride-anim="true">Insert</button>
+              <button id="demo-delete-btn" class="btn btn-danger btn-sm" type="button">Delete Index</button>
+              <button id="demo-traverse-btn" class="btn btn-ghost btn-sm" type="button">Traverse</button>
+              <button id="demo-linear-btn" class="btn btn-ghost btn-sm" type="button">Linear Search</button>
+              <button id="demo-sel-sort-btn" class="btn btn-ghost btn-sm" type="button">Selection Sort</button>
+              <button id="demo-ins-sort-btn" class="btn btn-ghost btn-sm" type="button">Insertion Sort</button>
+              <button id="demo-bin-btn" class="btn btn-ghost btn-sm" type="button">Binary Search</button>
+              <button id="demo-resize-btn" class="btn btn-ghost btn-sm" type="button">Resize (copyOf)</button>
+              <button id="demo-reset-btn" class="btn btn-ghost btn-sm" type="button">Reset</button>
+            </div>
+            <div id="demo-arr-meta" class="text-dim" style="font-size:0.82rem;margin-bottom:10px;"></div>
+            <div id="demo-arr-grid" class="array-grid" style="margin-bottom:14px;"></div>
+            <div id="demo-arr-log" class="alert-banner alert-success" style="margin-bottom:0;font-size:0.84rem;">Pick any array operation above to animate indices and view algorithm steps.</div>
+          </div>
+        </section>
+
+        <!-- VIEW: NOTIFICATION CENTRE -->
+        <section id="view-notifications" class="view-section">
+          <div class="glass-card card-pad">
+            <div class="card-head">
+              <h3>Notification Centre</h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span id="notif-unread-badge" class="badge badge-blue">0 Unread</span>
+                <button id="notif-read-all-btn" class="btn btn-ghost btn-sm" type="button">Mark All Read</button>
+              </div>
+            </div>
+            <div id="notif-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="glass-card modal-card"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="/js/svg-assets.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/animations.js"></script>
+  <script src="/js/tools-phase4.js"></script>
+  <script src="/js/intel-phase5.js"></script>
+  <script src="/js/iot-and-arrays.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

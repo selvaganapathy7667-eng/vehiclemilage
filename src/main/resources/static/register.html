@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account – RideIQ</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="geo-backdrop" aria-hidden="true"></div>
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#00d4ff" stroke-width="2"/>
+            <circle cx="16" cy="16" r="5" fill="#ff2a3c"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Ride<span>IQ</span></div>
+          <div class="text-muted" style="font-size:0.82rem;">Smarter Rides. Better Mileage.</div>
+        </div>
+      </div>
+      <h1 class="hero-title">Build Your <span class="hero-gradient">Smart Garage</span></h1>
+      <p class="text-muted" style="max-width:480px;">Register once to manage motorcycles, scooters, and cars with isolated private analytics and real-time fuel tracking.</p>
+      <div class="glass-card card-pad" style="display:flex;align-items:center;gap:16px;">
+        <div id="reg-moto-stage"></div>
+        <div class="text-muted" style="font-size:0.86rem;">Every metric starts fresh from your own garage and fuel logs — zero sample clutter.</div>
+      </div>
+    </section>
+
+    <section class="glass-card auth-card">
+      <div class="auth-card-header">
+        <span class="badge badge-red">New Rider</span>
+        <h2 style="margin-top:10px;">Create Account</h2>
+        <p>Password must be at least 8 characters.</p>
+      </div>
+
+      <div id="reg-error" class="alert-banner alert-error hidden"></div>
+
+      <form id="register-form" class="form-grid" novalidate>
+        <div class="form-group full">
+          <label for="fullName">Full Name</label>
+          <input id="fullName" type="text" required minlength="2" maxlength="100" placeholder="Aarav Nair">
+        </div>
+        <div class="form-group full">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" required maxlength="180" placeholder="rider@example.com">
+        </div>
+        <div class="form-group full">
+          <label for="password">Password</label>
+          <input id="password" type="password" required minlength="8" maxlength="100" placeholder="Minimum 8 characters">
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone (Optional)</label>
+          <input id="phone" type="text" maxlength="30" placeholder="9876543210">
+        </div>
+        <div class="form-group">
+          <label for="city">City (Optional)</label>
+          <input id="city" type="text" maxlength="80" placeholder="Bengaluru">
+        </div>
+        <div class="form-group full" style="margin-top:6px;">
+          <button id="reg-btn" type="submit" class="btn btn-primary" data-ride-anim="true">Create RideIQ Account</button>
+        </div>
+      </form>
+
+      <div id="reg-loader" class="hidden" style="margin-top:12px;"></div>
+
+      <div class="auth-footer">
+        Already registered? <a href="/login.html">Sign in here</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/svg-assets.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/animations.js"></script>
+  <script>
+    document.getElementById('reg-moto-stage').innerHTML = window.RideIQSvg.geometricMotorcycle(112, 52);
+    window.RideIQAnim.bindGlobalButtonRides();
+    window.RideIQApi.ensureCsrf().catch(() => {});
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('reg-error');
+      const loader = document.getElementById('reg-loader');
+      const btn = document.getElementById('reg-btn');
+      errBox.classList.add('hidden');
+      loader.innerHTML = window.RideIQSvg.wheelLoader('Creating your RideIQ garage...');
+      loader.classList.remove('hidden');
+      btn.disabled = true;
+
+      try {
+        await window.RideIQApi.post('/api/auth/register', {
+          fullName: document.getElementById('fullName').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value,
+          phone: document.getElementById('phone').value.trim(),
+          city: document.getElementById('city').value.trim()
+        }, { allowUnauthorized: true });
+        setTimeout(() => { window.location.href = '/app.html'; }, window.RideIQAnim.shouldReduceMotion() ? 50 : 420);
+      } catch (err) {
+        errBox.textContent = err.message || 'Registration failed.';
+        errBox.classList.remove('hidden');
+        loader.classList.add('hidden');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

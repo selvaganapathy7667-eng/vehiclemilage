@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In – RideIQ</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="geo-backdrop" aria-hidden="true"></div>
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#00d4ff" stroke-width="2"/>
+            <circle cx="16" cy="16" r="5" fill="#ff2a3c"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Ride<span>IQ</span></div>
+          <div class="text-muted" style="font-size:0.82rem;">Smarter Rides. Better Mileage.</div>
+        </div>
+      </div>
+      <h1 class="hero-title">Welcome Back to <span class="hero-gradient">Command</span></h1>
+      <p class="text-muted" style="max-width:480px;">Access your vehicles, live full-tank mileage gauges, fuel expenses, and smart maintenance telemetry.</p>
+      <div class="glass-card card-pad" style="display:flex;align-items:center;gap:16px;">
+        <div id="login-moto-stage"></div>
+        <div class="text-muted" style="font-size:0.86rem;">Protected with BCrypt password hashing, session security, and CSRF verification.</div>
+      </div>
+    </section>
+
+    <section class="glass-card auth-card">
+      <div class="auth-card-header">
+        <span class="badge badge-blue">Secure Login</span>
+        <h2 style="margin-top:10px;">Sign In</h2>
+        <p>Enter your registered RideIQ email and password.</p>
+      </div>
+
+      <div id="login-error" class="alert-banner alert-error hidden"></div>
+
+      <form id="login-form" class="form-grid" novalidate>
+        <div class="form-group full">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="rider@example.com">
+        </div>
+        <div class="form-group full">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+        </div>
+        <div class="form-group full" style="margin-top:6px;">
+          <button id="login-btn" type="submit" class="btn btn-primary" data-ride-anim="true">Sign In to RideIQ</button>
+        </div>
+      </form>
+
+      <div id="login-loader" class="hidden" style="margin-top:12px;"></div>
+
+      <div class="auth-footer">
+        New to RideIQ? <a href="/register.html">Create an account</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/svg-assets.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/animations.js"></script>
+  <script>
+    document.getElementById('login-moto-stage').innerHTML = window.RideIQSvg.geometricMotorcycle(112, 52);
+    window.RideIQAnim.bindGlobalButtonRides();
+    window.RideIQApi.ensureCsrf().catch(() => {});
+
+    window.RideIQApi.get('/api/auth/session', { allowUnauthorized: true })
+      .then(res => { if (res.data && res.data.authenticated) window.location.replace('/app.html'); })
+      .catch(() => {});
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      const loader = document.getElementById('login-loader');
+      const btn = document.getElementById('login-btn');
+      errBox.classList.add('hidden');
+      loader.innerHTML = window.RideIQSvg.wheelLoader('Authenticating telemetry session...');
+      loader.classList.remove('hidden');
+      btn.disabled = true;
+
+      try {
+        await window.RideIQApi.post('/api/auth/login', {
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value
+        }, { allowUnauthorized: true });
+        setTimeout(() => { window.location.href = '/app.html'; }, window.RideIQAnim.shouldReduceMotion() ? 50 : 420);
+      } catch (err) {
+        errBox.textContent = err.message || 'Unable to sign in.';
+        errBox.classList.remove('hidden');
+        loader.classList.add('hidden');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

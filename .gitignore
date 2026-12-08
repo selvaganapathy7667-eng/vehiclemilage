@@ -1,0 +1,25 @@
+# Maven & Java
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.log
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+application-local.properties
+iot/config.h
+
+# Uploaded User Receipts & Images
+uploads/
+receipts/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/settings.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: rideiq-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: vehicle_mileage_db
+      MYSQL_USER: ${DB_USERNAME:-rideiq_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-rideiq_pass_change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass_change_me}
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - rideiq_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_pass_change_me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rideiq:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rideiq-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/vehicle_mileage_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata&createDatabaseIfNotExist=true
+      DB_USERNAME: ${DB_USERNAME:-rideiq_user}
+      DB_PASSWORD: ${DB_PASSWORD:-rideiq_pass_change_me}
+      RIDEIQ_COOKIE_SECURE: "false"
+      RIDEIQ_UPLOAD_DIR: /app/uploads/receipts
+    volumes:
+      - rideiq_uploads:/app/uploads/receipts
+
+volumes:
+  rideiq_mysql_data:
+  rideiq_uploads:

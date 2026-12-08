@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideIQ – Smart Vehicle &amp; Fuel Analytics System</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="geo-backdrop" aria-hidden="true"></div>
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#00d4ff" stroke-width="2"/>
+            <circle cx="16" cy="16" r="5" fill="#ff2a3c"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Ride<span>IQ</span></div>
+          <div class="text-muted" style="font-size:0.82rem;">Smarter Rides. Better Mileage.</div>
+        </div>
+      </div>
+
+      <h1 class="hero-title">
+        Futuristic Telemetry for <span class="hero-gradient">Every Kilometre</span>
+      </h1>
+      <p class="text-muted" style="max-width:540px;">
+        Track exact full-tank and partial-refill mileage, monitor fuel budgets, estimate trip costs, detect efficiency drops, and keep maintenance ahead of schedule — all backed by your private RideIQ garage.
+      </p>
+
+      <div class="glass-card card-pad" style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+        <div id="hero-moto-stage"></div>
+        <div style="flex:1;">
+          <span class="badge badge-blue">Original Telemetry Engine</span>
+          <h3 style="margin-top:8px;">Real Database Analytics</h3>
+          <p class="text-muted" style="font-size:0.84rem;margin:4px 0 0;">Zero fake numbers. Every metric is computed live from your vehicle and fuel logs.</p>
+        </div>
+      </div>
+
+      <div class="hero-pillars">
+        <div class="pillar-chip"><strong>Full-Tank + Partial Math</strong>Accurate interval aggregation across Petrol, Diesel &amp; CNG.</div>
+        <div class="pillar-chip"><strong>Intelligent Alerts</strong>Mileage drop detection, budget warnings &amp; service reminders.</div>
+        <div class="pillar-chip"><strong>Trip &amp; Range Tools</strong>Instant route fuel cost, cost-per-person &amp; remaining range.</div>
+        <div class="pillar-chip"><strong>Receipt OCR &amp; Exports</strong>Tesseract.js scanning, CSV exports &amp; printable reports.</div>
+      </div>
+    </section>
+
+    <section class="glass-card auth-card">
+      <div class="auth-card-header">
+        <span class="badge badge-red">Rider Access Portal</span>
+        <h2 style="margin-top:10px;">Launch RideIQ Garage</h2>
+        <p>Sign in to view your live dashboard or register a new account in seconds.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <a href="/login.html" class="btn btn-primary" data-ride-anim="true">Sign In to Garage</a>
+        <a href="/register.html" class="btn btn-ghost" data-ride-anim="true">Create Free RideIQ Account</a>
+      </div>
+      <div id="session-shortcut" class="alert-banner alert-success hidden" style="margin-top:16px;"></div>
+    </section>
+  </main>
+
+  <script src="/js/svg-assets.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/animations.js"></script>
+  <script>
+    document.getElementById('hero-moto-stage').innerHTML = window.RideIQSvg.geometricMotorcycle(124, 58);
+    window.RideIQAnim.bindGlobalButtonRides();
+    window.RideIQApi.get('/api/auth/session', { allowUnauthorized: true })
+      .then(res => {
+        if (res.data && res.data.authenticated) {
+          window.location.replace('/app.html');
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
